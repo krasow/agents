@@ -1,0 +1,11 @@
+[package]
+name = "agents"
+version = "0.1.0"
+edition = "2021"
+description = "Terminal board of your Claude Code sessions: which ones need you, which are working."
+
+[dependencies]
+ratatui = "0.30"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
