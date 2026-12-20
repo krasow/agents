@@ -12,19 +12,30 @@ agents
 ## Usage
 
 ```
-agents            the board (refreshes every 2 seconds)
-agents --list     print the sessions once and exit (tab-separated, for scripts / status bars)
-agents --days N   only show ended sessions from the last N days (default: all)
-agents --no-bell  don't ring the bell when a session starts waiting for you
+agents: a board of your Claude Code sessions
 
-Keys
-  ↑↓ / j k   move              enter   go to a running session (tmux) or resume an ended one
-  d          diff in a pager   s       shell in the session's directory
-  e          show/hide ended   /       filter by title, directory or branch
-  r          refresh now       q       quit
+Usage: agents [options]
+
+Options:
+  -l, --list       Print the sessions once and exit (tab-separated: state, active, repo, title)
+  -d, --days N     Only show ended sessions from the last N days (default: all)
+      --no-bell    Don't ring the bell when a session starts waiting for you
+  -h, --help       Show this help
+
+Keys:
+  up/down, j/k     Move
+  g / G            First / last session
+  enter            Go to a running session's tmux pane, or resume an ended session
+  d                Show the session directory's git diff in a pager
+  s                Open a shell in the session's directory
+  e                Show or hide ended sessions
+  /                Filter by title, directory or branch (enter keeps it, esc clears it)
+  r                Refresh now
+  q, esc           Quit
+
+Inside tmux, resuming or opening a shell makes a new tmux window. Outside tmux, the
+board steps aside while the command runs and comes back when it exits.
 ```
-
-Inside tmux, `enter` switches to the session's pane, and resuming or opening a shell makes a new window. Outside tmux, the board steps aside while the command runs and comes back when it exits.
 
 ## Where the data comes from
 

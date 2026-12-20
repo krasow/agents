@@ -18,6 +18,32 @@ use ratatui::crossterm::event::{self, Event, KeyEventKind};
 use app::{App, Ticker};
 use sessions::{Scanner, State};
 
+const HELP: &str = "\
+agents: a board of your Claude Code sessions
+
+Usage: agents [options]
+
+Options:
+  -l, --list       Print the sessions once and exit (tab-separated: state, active, repo, title)
+  -d, --days N     Only show ended sessions from the last N days (default: all)
+      --no-bell    Don't ring the bell when a session starts waiting for you
+  -h, --help       Show this help
+
+Keys:
+  up/down, j/k     Move
+  g / G            First / last session
+  enter            Go to a running session's tmux pane, or resume an ended session
+  d                Show the session directory's git diff in a pager
+  s                Open a shell in the session's directory
+  e                Show or hide ended sessions
+  /                Filter by title, directory or branch (enter keeps it, esc clears it)
+  r                Refresh now
+  q, esc           Quit
+
+Inside tmux, resuming or opening a shell makes a new tmux window. Outside tmux, the
+board steps aside while the command runs and comes back when it exits.
+";
+
 const REFRESH_EVERY: Duration = Duration::from_secs(2);
 
 struct Options {
@@ -50,8 +76,7 @@ fn parse_args() -> Options {
                 None => fail("--days needs a number"),
             },
             "--help" | "-h" => {
-                let usage = include_str!("../README.md").split("## Usage").nth(1).unwrap_or("");
-                println!("{}", usage.split("## ").next().unwrap_or("").trim().trim_matches('`').trim());
+                println!("{HELP}");
                 std::process::exit(0);
             }
             other => fail(&format!("unknown option {other} (try --help)")),
