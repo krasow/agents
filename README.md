@@ -44,4 +44,3 @@ board steps aside while the command runs and comes back when it exits.
 - `git status` / `git diff HEAD` in the session's directory.
 
 Set `CLAUDE_CONFIG_DIR` if your Claude Code config is not in `~/.claude`.
-# agents
