@@ -33,3 +33,4 @@ Inside tmux, `enter` switches to the session's pane, and resuming or opening a s
 - `git status` / `git diff HEAD` in the session's directory.
 
 Set `CLAUDE_CONFIG_DIR` if your Claude Code config is not in `~/.claude`.
+# agents
