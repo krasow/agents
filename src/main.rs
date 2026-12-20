@@ -2,7 +2,7 @@
 //
 //   agents            the board (refreshes every 2 seconds)
 //   agents --list     print the sessions once and exit (for scripts / status bars)
-//   agents --days 7   also show sessions that ended in the last 7 days (default 3)
+//   agents --days 7   only show ended sessions from the last 7 days (default: all)
 //   agents --no-bell  don't ring the bell when a session starts waiting for you
 
 mod actions;
@@ -21,7 +21,7 @@ use sessions::{Scanner, State};
 const REFRESH_EVERY: Duration = Duration::from_secs(2);
 
 struct Options {
-    days: i64,
+    days: Option<i64>,
     list: bool,
     bell: bool,
 }
@@ -39,14 +39,14 @@ fn main() {
 }
 
 fn parse_args() -> Options {
-    let mut options = Options { days: 3, list: false, bell: true };
+    let mut options = Options { days: None, list: false, bell: true };
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--list" | "-l" => options.list = true,
             "--no-bell" => options.bell = false,
             "--days" | "-d" => match args.next().and_then(|n| n.parse().ok()) {
-                Some(days) => options.days = days,
+                Some(days) => options.days = Some(days),
                 None => fail("--days needs a number"),
             },
             "--help" | "-h" => {
@@ -104,7 +104,7 @@ fn run_board(options: Options) -> std::io::Result<()> {
 }
 
 /// One line per session, tab-separated: state, last active, repo, title.
-fn print_list(days: i64) {
+fn print_list(days: Option<i64>) {
     for session in Scanner::new().scan(days) {
         let state = match session.state() {
             State::NeedsYou => "needs-you".to_string(),

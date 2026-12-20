@@ -37,10 +37,10 @@ fn draw_header(frame: &mut Frame, area: Rect, app: &App) {
     spans.push(Span::raw(" · "));
     spans.push(Span::styled(format!("{working} working"), state_style(&State::Working)));
     spans.push(Span::raw(" · "));
-    let ended_text = if app.show_ended {
-        format!("{ended} ended in the last {} days", app.days)
-    } else {
-        format!("{ended} ended (hidden)")
+    let ended_text = match (app.show_ended, app.days) {
+        (true, Some(days)) => format!("{ended} ended in the last {days} days"),
+        (true, None) => format!("{ended} ended"),
+        (false, _) => format!("{ended} ended (hidden)"),
     };
     spans.push(Span::styled(ended_text, state_style(&State::Ended)));
     frame.render_widget(Line::from(spans), area);

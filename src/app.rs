@@ -21,7 +21,7 @@ pub struct App {
     /// The selected session's id, so the selection survives re-sorting.
     selected_id: Option<String>,
     pub show_ended: bool,
-    pub days: i64,
+    pub days: Option<i64>,
     pub filter: String,
     pub filtering: bool,
     pub message: String,
@@ -31,7 +31,7 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(days: i64, ring_bell: bool) -> Self {
+    pub fn new(days: Option<i64>, ring_bell: bool) -> Self {
         let mut app = App {
             scanner: Scanner::new(),
             sessions: Vec::new(),

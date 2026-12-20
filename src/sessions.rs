@@ -105,10 +105,10 @@ impl Scanner {
         Scanner { claude_dir, cache: HashMap::new() }
     }
 
-    /// All running sessions, plus ended ones active in the last `days` days.
-    pub fn scan(&mut self, days: i64) -> Vec<Session> {
+    /// All sessions, or with `days`, only running ones plus those active in the last `days` days.
+    pub fn scan(&mut self, days: Option<i64>) -> Vec<Session> {
         let live_sessions = self.read_live_sessions();
-        let cutoff = Utc::now() - chrono::Duration::days(days);
+        let cutoff = days.map(|days| Utc::now() - chrono::Duration::days(days));
 
         let mut sessions = Vec::new();
         let mut seen_ids = std::collections::HashSet::new();
@@ -117,7 +117,11 @@ impl Scanner {
             let id = file_stem(&path);
             let live = live_sessions.get(&id).cloned();
             let modified = fs::metadata(&path).and_then(|m| m.modified()).ok().map(DateTime::<Utc>::from);
-            let recent = modified.map_or(false, |time| time >= cutoff);
+            let recent = match (cutoff, modified) {
+                (None, _) => true,
+                (Some(cutoff), Some(time)) => time >= cutoff,
+                (Some(_), None) => false,
+            };
             if live.is_none() && !recent {
                 continue;
             }

@@ -14,7 +14,7 @@ agents
 ```
 agents            the board (refreshes every 2 seconds)
 agents --list     print the sessions once and exit (tab-separated, for scripts / status bars)
-agents --days N   show sessions that ended in the last N days (default 3)
+agents --days N   only show ended sessions from the last N days (default: all)
 agents --no-bell  don't ring the bell when a session starts waiting for you
 
 Keys
