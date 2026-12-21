@@ -25,6 +25,8 @@ pub struct App {
     pub filter: String,
     pub filtering: bool,
     pub message: String,
+    /// Id of the session waiting for y/N before it is deleted.
+    confirm_delete: Option<String>,
     pub quit: bool,
     ring_bell: bool,
     git_cache: HashMap<String, (Instant, Option<GitStatus>)>,
@@ -42,6 +44,7 @@ impl App {
             filter: String::new(),
             filtering: false,
             message: String::new(),
+            confirm_delete: None,
             quit: false,
             ring_bell,
             git_cache: HashMap::new(),
@@ -121,6 +124,10 @@ impl App {
     /// Handles a key. Returns a command to run in the terminal, if the key asked for one.
     pub fn handle_key(&mut self, key: KeyEvent) -> Option<std::process::Command> {
         self.message.clear();
+        if let Some(id) = self.confirm_delete.take() {
+            self.answer_delete(&id, key.code == KeyCode::Char('y'));
+            return None;
+        }
         if self.filtering {
             self.handle_filter_key(key);
             return None;
@@ -168,6 +175,10 @@ impl App {
             KeyCode::Enter => self.selected_session().map(actions::open_session),
             KeyCode::Char('d') => self.selected_session().map(actions::show_diff),
             KeyCode::Char('s') => self.selected_session().map(actions::open_shell),
+            KeyCode::Char('x') => {
+                self.ask_delete();
+                None
+            }
             _ => None,
         };
 
@@ -178,6 +189,39 @@ impl App {
             }
             Some(Action::RunHere(command)) => Some(command),
             None => None,
+        }
+    }
+
+    /// `x`: asks before deleting the selected session (ended sessions only).
+    fn ask_delete(&mut self) {
+        let Some(session) = self.selected_session() else { return };
+        if session.state() != State::Ended {
+            self.message = "can't delete a running session".into();
+            return;
+        }
+        let (id, title) = (session.id.clone(), session.title.clone());
+        self.message = format!("delete \"{title}\" for good? it can't be resumed after. [y/N]");
+        self.confirm_delete = Some(id);
+    }
+
+    fn answer_delete(&mut self, id: &str, yes: bool) {
+        if !yes {
+            self.message = "nothing deleted".into();
+            return;
+        }
+        let Some(session) = self.sessions.iter().find(|s| s.id == id).cloned() else { return };
+        self.message = match self.scanner.delete(&session) {
+            Ok(()) => format!("deleted \"{}\"", session.title),
+            Err(error) => error,
+        };
+        // Keep the cursor at the same row rather than jumping to the top.
+        let index = self.table_state.selected().unwrap_or(0);
+        self.refresh();
+        let visible = self.visible_sessions();
+        if !visible.is_empty() {
+            let index = index.min(visible.len() - 1);
+            self.selected_id = Some(visible[index].id.clone());
+            self.table_state.select(Some(index));
         }
     }
 

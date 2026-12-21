@@ -35,6 +35,7 @@ Keys:
   enter            Go to a running session's tmux pane, or resume an ended session
   d                Show the session directory's git diff in a pager
   s                Open a shell in the session's directory
+  x                Delete an ended session's transcript (asks first; it can't be resumed after)
   e                Show or hide ended sessions
   /                Filter by title, directory or branch (enter keeps it, esc clears it)
   r                Refresh now

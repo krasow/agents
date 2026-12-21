@@ -56,6 +56,8 @@ pub struct Session {
     pub prompts: u32,
     pub cost_usd: Option<f64>,
     pub live: Option<Live>,
+    /// The transcript file, if it has one yet.
+    pub transcript: Option<PathBuf>,
 }
 
 impl Session {
@@ -127,7 +129,9 @@ impl Scanner {
             }
             let summary = self.read_transcript(&path);
             seen_ids.insert(id.clone());
-            sessions.push(build_session(id, Some(summary), live));
+            let mut session = build_session(id, Some(summary), live);
+            session.transcript = Some(path);
+            sessions.push(session);
         }
 
         // A session that has just started may not have a transcript yet.
@@ -139,6 +143,24 @@ impl Scanner {
 
         sessions.sort_by(|a, b| a.state().cmp(&b.state()).then(b.last_active.cmp(&a.last_active)));
         sessions
+    }
+
+    /// Deletes an ended session for good: its transcript and the folder next to it with the
+    /// same name (subagent transcripts and tool output), if there is one.
+    pub fn delete(&mut self, session: &Session) -> Result<(), String> {
+        if session.live.is_some() {
+            return Err("can't delete a running session".into());
+        }
+        let Some(path) = &session.transcript else {
+            return Err("this session has no transcript".into());
+        };
+        fs::remove_file(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let folder = path.with_extension("");
+        if folder.is_dir() {
+            fs::remove_dir_all(&folder).map_err(|e| format!("{}: {e}", folder.display()))?;
+        }
+        self.cache.remove(path);
+        Ok(())
     }
 
     /// session id -> running session. Stale files (process gone) are skipped.
@@ -337,6 +359,7 @@ fn build_session(id: String, summary: Option<TranscriptSummary>, live: Option<Li
         prompts: summary.prompts,
         cost_usd: summary.cost_usd,
         live,
+        transcript: None,
     }
 }
 

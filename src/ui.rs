@@ -156,6 +156,7 @@ fn draw_footer(frame: &mut Frame, area: Rect, app: &App) {
             ("enter", "go to / resume"),
             ("d", "diff"),
             ("s", "shell"),
+            ("x", "delete"),
             ("e", "show ended"),
             ("/", "filter"),
             ("q", "quit"),
