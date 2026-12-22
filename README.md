@@ -20,6 +20,7 @@ Options:
   -l, --list       Print the sessions once and exit (tab-separated: state, active, repo, title)
   -d, --days N     Only show ended sessions from the last N days (default: all)
       --no-bell    Don't ring the bell when a session starts waiting for you
+  -V, --version    Show the version
   -h, --help       Show this help
 
 Keys:
@@ -45,3 +46,11 @@ board steps aside while the command runs and comes back when it exits.
 - `git status` / `git diff HEAD` in the session's directory.
 
 Set `CLAUDE_CONFIG_DIR` if your Claude Code config is not in `~/.claude`.
+
+## Releasing
+
+The version lives in `Cargo.toml`; changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+1. Bump `version` in `Cargo.toml` and run `cargo build` to update `Cargo.lock`.
+2. In `CHANGELOG.md`, rename "Unreleased" to the new version and date, and add a new empty "Unreleased".
+3. Commit, then `git tag -a vX.Y.Z -m vX.Y.Z` and `git push origin main vX.Y.Z`.

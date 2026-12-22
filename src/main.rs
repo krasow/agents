@@ -27,6 +27,7 @@ Options:
   -l, --list       Print the sessions once and exit (tab-separated: state, active, repo, title)
   -d, --days N     Only show ended sessions from the last N days (default: all)
       --no-bell    Don't ring the bell when a session starts waiting for you
+  -V, --version    Show the version
   -h, --help       Show this help
 
 Keys:
@@ -76,6 +77,10 @@ fn parse_args() -> Options {
                 Some(days) => options.days = Some(days),
                 None => fail("--days needs a number"),
             },
+            "--version" | "-V" => {
+                println!("agents {}", env!("CARGO_PKG_VERSION"));
+                std::process::exit(0);
+            }
             "--help" | "-h" => {
                 println!("{HELP}");
                 std::process::exit(0);
