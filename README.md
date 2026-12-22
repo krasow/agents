@@ -39,10 +39,4 @@ Inside tmux, resuming or opening a shell makes a new tmux window. Outside tmux, 
 board steps aside while the command runs and comes back when it exits.
 ```
 
-## Where the data comes from
-
-- `~/.claude/sessions/<pid>.json`: running sessions, with status (`idle` = waiting for you, `busy` = working) and tmux pane. Files whose process is gone are ignored.
-- `~/.claude/projects/*/<session>.jsonl`: transcripts, for title, directory, branch, last prompt and reply, context size and cost. Only new bytes are read on each refresh.
-- `git status` / `git diff HEAD` in the session's directory.
-
-Set `CLAUDE_CONFIG_DIR` if your Claude Code config is not in `~/.claude`.
+Set `CLAUDE_CONFIG_DIR` if your Claude Code config is not in `~/.claude`. See [docs/DATA.md](docs/DATA.md) for what it reads.
